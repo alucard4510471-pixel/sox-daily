@@ -29,6 +29,53 @@ def rsi(c, n=14):
     return 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
 
 
+def meta_chg(sym):
+    """先物は限月の乗り換えで日足の前日比がずれるため、Yahooの前日値で前日比を出す"""
+    u = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=1d&interval=5m" % sym.replace("^", "%5E").replace("=", "%3D")
+    m = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30))["chart"]["result"][0]["meta"]
+    return m["regularMarketPrice"], m["regularMarketPrice"] / m["chartPreviousClose"] - 1
+
+
+def extra(us_date):
+    """朝の報告に足す分：保有候補と線の終値・日中の高安、青信号、生命線（個人の保有は置かない）"""
+    X = {"px": {}, "errors": []}
+    for s, lab in (("^NDX", "NDX"), ("^GSPC", "SPX"), ("QQQ", "QQQ"), ("TQQQ", "TQQQ"), ("SOXL", "SOXL"), ("SOXS", "SOXS"), ("MU", "MU"), ("VRT", "VRT"),
+                   ("SPCX", "SPCX"), ("HYG", "HYG"), ("BIZD", "BIZD"), ("^SOX", "SOX")):
+        try:
+            r = [x for x in get(s, "1mo") if x[0] <= us_date]
+            X["px"][lab] = {"date": str(r[-1][0]), "close": round(r[-1][3], 3), "high": round(r[-1][1], 3), "low": round(r[-1][2], 3), "chg": round(r[-1][3] / r[-2][3] - 1, 4)}
+            if s in ("HYG", "BIZD"):          # 分配金落ちを調整した前日比にする
+                X["px"][lab]["chg"] = round(meta_chg(s)[1], 4)
+        except Exception as e:
+            X["errors"].append("%s:%s" % (lab, type(e).__name__))
+    try:
+        sp = {r[0]: r for r in get("^GSPC", "2y") if r[0] <= us_date}; qq = {r[0]: r for r in get("QQQ", "2y") if r[0] <= us_date}
+        D = [d for d in sorted(sp) if d in qq]; c = [(sp[d][3], sp[d][4] or 0, qq[d][3], qq[d][4] or 0) for d in D]; n = len(c)
+        hq = max(range(max(0, n - 252), n), key=lambda i: c[i][2]); iq = min(range(hq, n), key=lambda i: c[i][2])
+        hs = max(range(max(0, n - 252), n), key=lambda i: c[i][0]); is_ = min(range(hs, n), key=lambda i: c[i][0])
+        base = max(iq, is_); ftd = lit = None
+        for i in range(base + 4, n):
+            a, b = c[i][0] / c[i - 1][0] - 1, c[i][2] / c[i - 1][2] - 1
+            if ftd is None and a >= .0125 and b >= .0125 and c[i][1] > c[i - 1][1] and c[i][3] > c[i - 1][3]:
+                ftd = i
+            if ftd is not None and lit is None and c[i][0] > sum(x[0] for x in c[i - 49:i + 1]) / 50 and c[i][2] > sum(x[2] for x in c[i - 49:i + 1]) / 50:
+                lit = i
+        X["green"] = {"asof": str(D[-1]), "drawdown": round(c[iq][2] / c[hq][2] - 1, 4), "base_date": str(D[base]), "day_no": n - 1 - base,
+                      "spx_chg": round(c[-1][0] / c[-2][0] - 1, 4), "qqq_chg": round(c[-1][2] / c[-2][2] - 1, 4),
+                      "spx_vol_up": c[-1][1] > c[-2][1], "qqq_vol_up": c[-1][3] > c[-2][3],
+                      "ftd_date": str(D[ftd]) if ftd is not None else None, "lit_date": str(D[lit]) if lit is not None else None,
+                      "spx_vs50": round(c[-1][0] / (sum(x[0] for x in c[-50:]) / 50) - 1, 4), "qqq_vs50": round(c[-1][2] / (sum(x[2] for x in c[-50:]) / 50) - 1, 4)}
+        wk = {}
+        for r in get("^SOX", "2y"):
+            if r[0] <= us_date:
+                wk[r[0].isocalendar()[:2]] = r[3]
+        w = list(wk.values()); m, p = sum(w[-30:]) / 30, sum(w[-31:-1]) / 30
+        X["life"] = {"sox_vs_30w": round(w[-1] / m - 1, 4), "slope": round(m / p - 1, 4), "alive": bool(w[-1] > m and m > p)}
+    except Exception as e:
+        X["errors"].append("signals:%s" % type(e).__name__)
+    return X
+
+
 def main():
     now = dt.datetime.utcnow(); jst = now + dt.timedelta(hours=9)
     start = dt.date.fromisoformat(SIGNAL_START)
@@ -84,6 +131,15 @@ def main():
             r = get(s, "1mo"); J[grp][lab] = {"close": round(r[-1][3], 3), "chg": round(r[-1][3] / r[-2][3] - 1, 4), "date": str(r[-1][0])}
         except Exception:
             J[grp][lab] = None
+    for s, lab in (("BZ=F", "Brent"), ("CL=F", "WTI"), ("HYG", "HYG")):
+        try:
+            p_, ch_ = meta_chg(s); J["macro"][lab] = {"close": round(p_, 3), "chg": round(ch_, 4), "date": str(d0)}
+        except Exception:
+            pass
+    try:
+        J["extra"] = extra(d0)
+    except Exception as e:
+        J["extra"] = {"error": type(e).__name__}
 
     # 人が読む版
     S = J["sox"]; V = J["volume"]; m = J["macro"]
@@ -111,6 +167,13 @@ def main():
              f("macro", "Brent", "Brent $%.1f（%+.1f%%）") + "・" + f("macro", "WTI", "WTI $%.1f（%+.1f%%）") + "・" + f("macro", "HYG", "HYG %.2f（%+.1f%%）"))
     L.append("主な半導体：" + "・".join(f("semis", l, l + " $%.2f（%+.1f%%）") for l in ("NVDA", "AMD", "MU", "AVGO", "TSM", "SNDK")))
 
+    g, l, px = J["extra"].get("green"), J["extra"].get("life"), J["extra"].get("px", {})
+    if px:
+        L.append("終値：" + "・".join("%s %.2f（%+.1f%%）" % (k2, v2["close"], v2["chg"] * 100) for k2, v2 in px.items()))
+    if g:
+        L.append("青信号：%s（底 %s から%d日目・FTD %s・50日線比 S&P %+.1f%% QQQ %+.1f%%）" % ("点灯 " + g["lit_date"] if g["lit_date"] else "未点灯", g["base_date"], g["day_no"], g["ftd_date"] or "まだ", g["spx_vs50"] * 100, g["qqq_vs50"] * 100))
+    if l:
+        L.append("生命線：%s（SOXは30週線の %+.1f%%・傾き %+.2f%%/週）" % ("生きている" if l["alive"] else "切れている", l["sox_vs_30w"] * 100, l["slope"] * 100))
     with open(os.path.join(HERE, "latest.json"), "w", encoding="utf-8") as fo:
         json.dump(J, fo, ensure_ascii=False, indent=1)
     with open(os.path.join(HERE, "latest.txt"), "w", encoding="utf-8") as fo:
