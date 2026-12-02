@@ -1,0 +1,238 @@
+{
+ "slot": "pre",
+ "et_date": "2026-12-02",
+ "generated_et": "2026-12-02 08:38",
+ "generated_jst": "2026-12-02 22:38",
+ "q": {
+  "SOXL": {
+   "prev": 45.67,
+   "prev_date": "2026-12-01",
+   "last": 42.92,
+   "time_et": "08:37",
+   "chg": -0.06021
+  },
+  "SOXS": {
+   "prev": 41.48,
+   "prev_date": "2026-12-01",
+   "last": 43.9622,
+   "time_et": "08:37",
+   "chg": 0.05984
+  },
+  "SOXX": {
+   "prev": 144.86,
+   "prev_date": "2026-12-01",
+   "last": 141.96,
+   "time_et": "08:37",
+   "chg": -0.02002
+  },
+  "TQQQ": {
+   "prev": 53.13,
+   "prev_date": "2026-12-01",
+   "last": 52.68,
+   "time_et": "08:37",
+   "chg": -0.00847
+  },
+  "QQQ": {
+   "prev": 670.01,
+   "prev_date": "2026-12-01",
+   "last": 667.93,
+   "time_et": "08:37",
+   "chg": -0.0031
+  },
+  "SPY": {
+   "prev": 739.05,
+   "prev_date": "2026-12-01",
+   "last": 740.7793,
+   "time_et": "08:37",
+   "chg": 0.00234
+  },
+  "MU": {
+   "prev": 731.58,
+   "prev_date": "2026-12-01",
+   "last": 716.1,
+   "time_et": "08:37",
+   "chg": -0.02116
+  },
+  "NVDA": {
+   "prev": 156.67,
+   "prev_date": "2026-12-01",
+   "last": 155.2799,
+   "time_et": "08:37",
+   "chg": -0.00887
+  },
+  "VRT": {
+   "prev": 202.65,
+   "prev_date": "2026-12-01",
+   "last": 198.9,
+   "time_et": "08:33",
+   "chg": -0.0185
+  },
+  "SPCX": {
+   "prev": 137.5,
+   "prev_date": "2026-12-01",
+   "last": 136.55,
+   "time_et": "08:37",
+   "chg": -0.00691
+  },
+  "HYG": {
+   "prev": 76.225,
+   "prev_date": "yahoo",
+   "last": 76.18,
+   "time_et": "04:00",
+   "chg": -0.00059
+  },
+  "BIZD": {
+   "prev": 12.37,
+   "prev_date": "yahoo"
+  },
+  "^SOX": {
+   "prev": 9883.1904,
+   "prev_date": "2026-12-01"
+  },
+  "^NDX": {
+   "prev": 27523.7695,
+   "prev_date": "2026-12-01"
+  },
+  "^VIX": {
+   "prev": 19.26,
+   "prev_date": "2026-12-01",
+   "last": 19.27,
+   "time_et": "08:23",
+   "chg": 0.00052
+  },
+  "^TNX": {
+   "prev": 5.054,
+   "prev_date": "2026-12-01",
+   "last": 5.046,
+   "time_et": "08:22",
+   "chg": -0.00158
+  },
+  "NQ=F": {
+   "prev": 27563.25,
+   "prev_date": "yahoo",
+   "last": 27458.5,
+   "time_et": "08:28",
+   "chg": -0.0038
+  },
+  "ES=F": {
+   "prev": 7415.25,
+   "prev_date": "yahoo",
+   "last": 7429.0,
+   "time_et": "08:28",
+   "chg": 0.00185
+  },
+  "BZ=F": {
+   "prev": 94.79,
+   "prev_date": "yahoo",
+   "last": 95.49,
+   "time_et": "08:27",
+   "chg": 0.00738
+  },
+  "JPY=X": {
+   "prev": 160.776,
+   "prev_date": "yahoo",
+   "last": 161.136,
+   "time_et": "08:38",
+   "chg": 0.00224
+  }
+ },
+ "errors": [],
+ "market_today": true,
+ "est": {
+  "sox": {
+   "value": 9685.3,
+   "kind": "ETFからの推計",
+   "prev": 9883.1904
+  },
+  "ndx": {
+   "value": 27438.4,
+   "kind": "ETFからの推計",
+   "prev": 27523.7695
+  }
+ },
+ "green": {
+  "asof": "2026-12-01",
+  "in_correction": true,
+  "drawdown": -0.199,
+  "base_date": "2026-11-20",
+  "day_no_tonight": 7,
+  "ftd_date": null,
+  "lit_date": null,
+  "spx_vs50": -0.0235,
+  "qqq_vs50": -0.047
+ },
+ "life": {
+  "asof": "2026-12-01",
+  "sox_vs_30w": -0.1568,
+  "slope": -0.0054,
+  "alive": false
+ },
+ "sox_sd60": 0.0418,
+ "extra_lines": [
+  "平均線（SOXX 今 141.96・今の値で引けた場合）：20日線の上（基準 140.59・+1.0%）／50日線の下（基準 163.10・あと+14.9%）／200日線の下（基準 161.73・あと+13.9%）",
+  "  段階（直近の終値）：20日線（第1関門）済・50日線（本確認）未・200日線 未／50日線は1日-0.48%（横ばいなら10日後 153.86・20日後 146.16）／横ばいでも3日でデッドクロス／60日安値 118.18（11-25）",
+  "平均線（SOX 今 9685.30・今の値で引けた場合）：20日線の上（基準 9597.79・+0.9%）／50日線の下（基準 11025.44・あと+13.8%）／200日線の下（基準 10969.74・あと+13.3%）"
+ ],
+ "extra_alerts": [],
+ "extra_near": [],
+ "ma": {
+  "SOXX": {
+   "asof": "2026-12-01",
+   "price": 141.96,
+   "live": true,
+   "ma20": 141.307,
+   "gap20": 0.0046,
+   "next20": 140.587,
+   "above20": true,
+   "close_above20": true,
+   "ma50": 163.657,
+   "gap50": -0.1326,
+   "next50": 163.101,
+   "above50": false,
+   "close_above50": false,
+   "ma200": 161.51,
+   "gap200": -0.121,
+   "next200": 161.729,
+   "above200": false,
+   "close_above200": false,
+   "slope50": -0.00476,
+   "flat10_ma50": 153.857,
+   "flat20_ma50": 146.161,
+   "days_to_above50_flat": 29,
+   "golden": true,
+   "days_to_cross_flat": 3,
+   "last_cross": null,
+   "low60": 118.18,
+   "low60_date": "2026-11-25"
+  },
+  "SOX": {
+   "asof": "2026-12-01",
+   "price": 9685.3,
+   "live": true,
+   "ma20": 9647.923,
+   "gap20": 0.0039,
+   "next20": 9597.793,
+   "above20": true,
+   "close_above20": true,
+   "ma50": 11058.729,
+   "gap50": -0.1242,
+   "next50": 11025.442,
+   "above50": false,
+   "close_above50": false,
+   "ma200": 10955.575,
+   "gap200": -0.1159,
+   "next200": 10969.743,
+   "above200": false,
+   "close_above200": false,
+   "slope50": -0.00438,
+   "flat10_ma50": 10450.849,
+   "flat20_ma50": 9955.011,
+   "days_to_above50_flat": 29,
+   "golden": true,
+   "days_to_cross_flat": 2,
+   "last_cross": null,
+   "low60": 8129.24,
+   "low60_date": "2026-11-25"
+  }
+ }
+}
