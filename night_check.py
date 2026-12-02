@@ -83,6 +83,85 @@ def signals(J, today):
     J["sox_sd60"] = round((sum((x - mu) ** 2 for x in r60) / 59) ** .5, 4)
 
 
+def ma_info(dates, c, lows, price=None, live=False):
+    """平均線（20・50・200日）の位置。c は確定した終値の列。live=True の時は price を今夜の値として、今夜の終値の判定をする"""
+    n = len(c); cur = price if price else c[-1]
+    mean = lambda xs: sum(xs) / len(xs)
+    R = {"asof": str(dates[-1]), "price": round(cur, 3), "live": live}
+    for w in (20, 50, 200):
+        m = mean(c[-w:]); th = mean(c[-(w - 1):])
+        R["ma%d" % w] = round(m, 3); R["gap%d" % w] = round(cur / m - 1, 4); R["next%d" % w] = round(th, 3)
+        R["above%d" % w] = c[-1] > m                     # 直近の終値が線の上か
+        if live:
+            R["close_above%d" % w] = cur > th           # 今の値で引けたら線の上か
+        else:
+            pm = mean(c[-w - 1:-1])
+            R["cross%d" % w] = "up" if (c[-1] > m and c[-2] <= pm) else ("down" if (c[-1] < m and c[-2] >= pm) else "")
+    R["slope50"] = round((mean(c[-50:]) / mean(c[-55:-5])) ** 0.2 - 1, 5)
+    cc = c + [cur] * 60
+    f = lambda k, w: mean(cc[n + k - w:n + k])
+    R["flat10_ma50"], R["flat20_ma50"] = round(f(10, 50), 3), round(f(20, 50), 3)
+    R["days_to_above50_flat"] = next((k for k in range(1, 61) if cur > f(k, 50)), None)
+    s0 = mean(c[-50:]) > mean(c[-200:]); R["golden"] = s0
+    R["days_to_cross_flat"] = next((k for k in range(1, 61) if (f(k, 50) > f(k, 200)) != s0), None)
+    R["last_cross"] = None
+    for k in range(n - 1, max(201, n - 400), -1):
+        if (mean(c[k - 49:k + 1]) > mean(c[k - 199:k + 1])) != (mean(c[k - 50:k]) > mean(c[k - 200:k])):
+            R["last_cross"] = str(dates[k]); break
+    if not live:
+        pg = mean(c[-51:-1]) > mean(c[-201:-1]); R["cross_today"] = "golden" if (s0 and not pg) else ("dead" if (pg and not s0) else "")
+    j = min(range(n - 60, n), key=lambda i: lows[i]); R["low60"], R["low60_date"] = round(lows[j], 3), str(dates[j])
+    return R
+
+
+def ma_text(name, R):
+    p = R["price"]; L = []
+    if R["live"]:
+        st = lambda w: "上" if R["close_above%d" % w] else "下"
+        L.append("平均線（%s 今 %.2f・今の値で引けた場合）：20日線の%s（基準 %.2f・%+.1f%%）／50日線の%s（基準 %.2f・あと%+.1f%%）／200日線の%s（基準 %.2f・あと%+.1f%%）" % (
+            name, p, st(20), R["next20"], (p / R["next20"] - 1) * 100, st(50), R["next50"], (R["next50"] / p - 1) * 100, st(200), R["next200"], (R["next200"] / p - 1) * 100))
+    else:
+        L.append("平均線（%s 終値 %.2f）：20日線 %.2f（%+.1f%%）・50日線 %.2f（%+.1f%%）・200日線 %.2f（%+.1f%%）" % (
+            name, p, R["ma20"], R["gap20"] * 100, R["ma50"], R["gap50"] * 100, R["ma200"], R["gap200"] * 100))
+        L.append("  次の終値で上に出る値：20日線 %.2f（%+.1f%%）・50日線 %.2f（%+.1f%%）・200日線 %.2f（%+.1f%%）" % (
+            R["next20"], (R["next20"] / p - 1) * 100, R["next50"], (R["next50"] / p - 1) * 100, R["next200"], (R["next200"] / p - 1) * 100))
+    stage = "20日線（第1関門）%s・50日線（本確認）%s・200日線 %s" % tuple("済" if R["above%d" % w] else "未" for w in (20, 50, 200))
+    if R["days_to_cross_flat"]:
+        cr = "横ばいでも%d日で%s" % (R["days_to_cross_flat"], "デッドクロス" if R["golden"] else "ゴールデンクロス")
+    else:
+        cr = "50日線は200日線の%s（60日以内の交差なし）" % ("上" if R["golden"] else "下")
+    L.append("  段階（直近の終値）：%s／50日線は1日%+.2f%%（横ばいなら10日後 %.2f・20日後 %.2f）／%s／60日安値 %.2f（%s）" % (
+        stage, R["slope50"] * 100, R["flat10_ma50"], R["flat20_ma50"], cr, R["low60"], R["low60_date"][5:]))
+    return L
+
+
+def ma_alerts(name, R):
+    A, N = [], []
+    if R["live"]:
+        for w, lab in ((50, "50日線を回復（本確認）"), (200, "200日線を回復")):
+            if R["close_above%d" % w] and not R["above%d" % w]:
+                A.append("%sは今の値で引ければ%s" % (name, lab))
+        if R["above20"] and not R["close_above20"]:
+            N.append("%sは今の値で引けると20日線割れ（基準 %.2f）" % (name, R["next20"]))
+        for w in (50, 200):
+            g = R["next%d" % w] / R["price"] - 1
+            if not R["above%d" % w] and 0 < g <= 0.02:
+                N.append("%sの%d日線まで%+.1f%%" % (name, w, g * 100))
+    else:
+        for w, up, dn in ((50, "50日線を終値で回復した（本確認）", "50日線を終値で割った"), (200, "200日線を終値で回復した", "200日線を終値で割った"), (20, "20日線を終値で回復した", "20日線を終値で割った（第1関門を失った）")):
+            if R["cross%d" % w] == "up":
+                (N if w == 20 else A).append("%sが%s" % (name, up))
+            elif R["cross%d" % w] == "down":
+                A.append("%sが%s" % (name, dn))
+        if R["cross_today"]:
+            N.append("%sの50日線が200日線を%s（%s）" % (name, "上に抜けた" if R["cross_today"] == "golden" else "下に抜けた", "ゴールデンクロス" if R["cross_today"] == "golden" else "デッドクロス"))
+        for w in (50, 200):
+            g = R["next%d" % w] / R["price"] - 1
+            if not R["above%d" % w] and 0 < g <= 0.03:
+                N.append("%sの%d日線まで%+.1f%%（次の終値 %.2f 超で回復）" % (name, w, g * 100, R["next%d" % w]))
+    return A, N
+
+
 def main():
     slot = sys.argv[1]; now = et_now()
     tgt = now.replace(hour=SLOT[slot][0], minute=SLOT[slot][1], second=0, microsecond=0)
@@ -129,6 +208,19 @@ def main():
         signals(J, today)
     except Exception as e:
         J["errors"].append("signals:%s" % type(e).__name__)
+    # 平均線（SOXX・SOX）：前日までの終値で線を引き、今夜の値で引けた場合を判定する
+    J["extra_lines"], J["extra_alerts"], J["extra_near"], J["ma"] = [], [], [], {}
+    for sym, name, price in (("SOXX", "SOXX", J["q"].get("SOXX", {}).get("last")), ("^SOX", "SOX", est.get("sox", {}).get("value"))):
+        if not price:
+            continue
+        try:
+            r = daily(sym, "2y", today)
+            R = ma_info([x[0] for x in r], [x[1] for x in r], [x[2] for x in r], price, True)
+            J["ma"][name] = R; a, b = ma_alerts(name, R)
+            J["extra_lines"] += ma_text(name, R) if name == "SOXX" else ma_text(name, R)[:1]
+            J["extra_alerts"] += a if name == "SOXX" else []; J["extra_near"] += b if name == "SOXX" else []
+        except Exception as e:
+            J["errors"].append("ma_%s:%s" % (name, type(e).__name__))
     json.dump(J, open(os.path.join(HERE, "night_%s.json" % slot), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     L = ["夜の市況（%s・米東部 %s／日本 %s）%s" % ({"pre": "寄り前", "open": "寄り後"}[slot], J["generated_et"], J["generated_jst"], "" if J["market_today"] else "　★今日の足が無い：休場の可能性")]
     for s in SYMS:
@@ -143,6 +235,7 @@ def main():
         L.append("青信号：%s（底 %s から今夜で%d日目・FTD %s・50日線比 S&P %+.1f%% QQQ %+.1f%%）" % ("点灯 " + g["lit_date"] if g["lit_date"] else "未点灯", g["base_date"], g["day_no_tonight"], g["ftd_date"] or "まだ", g["spx_vs50"] * 100, g["qqq_vs50"] * 100))
     if l:
         L.append("生命線：%s（SOXは30週線の %+.1f%%・傾き %+.2f%%/週）" % ("生きている" if l["alive"] else "切れている", l["sox_vs_30w"] * 100, l["slope"] * 100))
+    L += J["extra_lines"]
     if J["errors"]:
         L.append("取れなかったもの：" + "、".join(J["errors"]))
     open(os.path.join(HERE, "night_%s.txt" % slot), "w", encoding="utf-8").write("\n".join(L) + "\n")
