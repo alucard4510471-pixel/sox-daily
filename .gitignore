@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.lab_data/
+lab_out_local/
+lab/cik_local.csv
