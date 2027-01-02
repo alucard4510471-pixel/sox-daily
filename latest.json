@@ -1,6 +1,6 @@
 {
- "generated_utc": "2027-01-01 03:05",
- "generated_jst": "2027-01-01 12:05",
+ "generated_utc": "2027-01-02 02:09",
+ "generated_jst": "2027-01-02 11:09",
  "us_date": "2026-12-31",
  "sox": {
   "close": 9339.92,
@@ -104,9 +104,9 @@
   "px": {
    "NDX": {
     "date": "2026-12-31",
-    "close": 27264.361,
-    "high": 27536.717,
-    "low": 27027.938,
+    "close": 27264.359,
+    "high": 27536.721,
+    "low": 27027.939,
     "chg": -0.0106
    },
    "SPX": {
@@ -181,9 +181,9 @@
    },
    "SOX": {
     "date": "2026-12-31",
-    "close": 9339.921,
+    "close": 9339.92,
     "high": 9479.74,
-    "low": 9257.604,
+    "low": 9257.6,
     "chg": -0.016
    }
   },
@@ -195,7 +195,7 @@
    "day_no": 11,
    "spx_chg": -0.009,
    "qqq_chg": -0.0106,
-   "spx_vol_up": false,
+   "spx_vol_up": true,
    "qqq_vol_up": true,
    "ftd_date": null,
    "lit_date": null,
@@ -249,9 +249,9 @@
   },
   "SOX": {
    "asof": "2026-12-31",
-   "price": 9339.921,
+   "price": 9339.92,
    "live": false,
-   "ma20": 9480.297,
+   "ma20": 9480.296,
    "gap20": -0.0148,
    "next20": 9452.823,
    "above20": false,
@@ -268,7 +268,7 @@
    "cross200": "",
    "slope50": -0.00361,
    "flat10_ma50": 9499.8,
-   "flat20_ma50": 9384.326,
+   "flat20_ma50": 9384.325,
    "days_to_above50_flat": null,
    "golden": false,
    "days_to_cross_flat": null,
